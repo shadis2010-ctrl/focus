@@ -2,8 +2,22 @@
 <html lang="ru" data-theme="oled">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Фокус — Пространство для продуктивности</title>
+    <!-- Цвет верхней панели браузера на телефоне -->
+    <meta name="theme-color" content="#000000">
+    <!-- Настройки для запуска как приложение с главного экрана (iOS) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Фокус">
+    <!-- Встроенная SVG-иконка для вкладки браузера и главного экрана телефона -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0d13'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%236366f1' stroke-width='12'/%3E%3Ccircle cx='90' cy='90' r='26' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='9' fill='%236366f1'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0d13'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%236366f1' stroke-width='12'/%3E%3Ccircle cx='90' cy='90' r='26' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='9' fill='%236366f1'/%3E%3C/svg%3E">
+    <!-- Обложка и описание для превью ссылки в Telegram, WhatsApp и соцсетях -->
+    <meta property="og:title" content="Фокус — Пространство для продуктивности">
+    <meta property="og:description" content="Задачи, календарь, трекер привычек, фокус-таймер, аудиокниги и заметки в одном тёмном приложении.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://placehold.co/1200x630/0b0d13/ffffff?text=%D0%A4%D0%BE%D0%BA%D1%83%D1%81">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -253,6 +267,13 @@
         }
         .habit-sticky-col { z-index: 20; }
         .habit-sticky-head { z-index: 30; }
+
+        /* ========= ФИКС АВТОЗУМА НА МОБИЛЬНЫХ (iOS SAFARI) ========= */
+        @media (max-width: 768px) {
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -261,60 +282,68 @@
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
 
     <!-- ВЕРХНЯЯ МИНИМАЛИСТИЧНАЯ ШАПКА -->
-    <header class="sticky top-0 z-30 theme-card rounded-b-3xl border-t-0 px-4 sm:px-6 lg:px-8 py-3.5">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 md:gap-5">
+    <header class="sticky top-0 z-30 theme-card rounded-b-2xl border-t-0 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
             <!-- Логотип -->
-            <div class="flex items-center justify-between w-full md:w-auto shrink-0">
-                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('today')">
-                    <div class="w-9 h-9 rounded-2xl theme-btn-primary flex items-center justify-center shadow-sm">
-                        <i data-lucide="target" class="w-5 h-5"></i>
-                    </div>
-                    <span class="text-xl font-bold tracking-tight">Фокус</span>
+            <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="switchTab('today')">
+                <div class="w-8 h-8 rounded-xl theme-btn-primary flex items-center justify-center shadow-sm">
+                    <i data-lucide="target" class="w-4 h-4"></i>
                 </div>
-                <!-- Мобильные контролы -->
-                <div class="flex md:hidden items-center gap-2">
-                    <div class="flex items-center gap-1 theme-subtle p-1 rounded-full border theme-border">
-                        <button onclick="setTheme('oled')" data-theme-btn="oled" class="w-4 h-4 rounded-full bg-black border border-neutral-500 transition-transform hover:scale-110" aria-label="Pure Black OLED" title="Pure Black / OLED"></button>
-                        <button onclick="setTheme('obsidian')" data-theme-btn="obsidian" class="w-4 h-4 rounded-full bg-indigo-500 transition-transform hover:scale-110" aria-label="Обсидиан / Индиго" title="Обсидиан / Индиго"></button>
-                        <button onclick="setTheme('emerald')" data-theme-btn="emerald" class="w-4 h-4 rounded-full bg-emerald-500 transition-transform hover:scale-110" aria-label="Полночь / Изумруд" title="Полночь / Изумруд"></button>
-                        <button onclick="setTheme('amber')" data-theme-btn="amber" class="w-4 h-4 rounded-full bg-amber-500 transition-transform hover:scale-110" aria-label="Графит / Янтарь" title="Графит / Янтарь"></button>
-                        <button onclick="setTheme('amethyst')" data-theme-btn="amethyst" class="w-4 h-4 rounded-full bg-purple-500 transition-transform hover:scale-110" aria-label="Аметист / Неон" title="Аметист / Неон"></button>
-                        <button onclick="setTheme('rose')" data-theme-btn="rose" class="w-4 h-4 rounded-full bg-rose-500 transition-transform hover:scale-110" aria-label="Уголь / Роза" title="Уголь / Роза"></button>
-                    </div>
-                    <button onclick="openMonthlySummaryModal()" class="p-2 rounded-full theme-subtle border theme-border" title="Итоги месяца">
-                        <i data-lucide="bar-chart-3" class="w-4 h-4 theme-accent-text"></i>
-                    </button>
-                </div>
+                <span class="hidden sm:inline text-lg font-bold tracking-tight">Фокус</span>
             </div>
 
-            <!-- Поле главной цели по центру (БЕЗ подписи) -->
-            <div class="flex-1 w-full max-w-xl relative flex items-center">
+            <!-- Поле главной цели прямо рядом с логотипом (в одну строку на телефоне) -->
+            <div class="flex-1 min-w-0 max-w-xl relative flex items-center">
                 <input
                     id="main-goal-input"
                     type="text"
-                    placeholder="Напишите главную цель..."
-                    class="w-full theme-input rounded-2xl px-4 py-2 text-sm sm:text-base font-medium text-center placeholder:opacity-60"
+                    placeholder="Главная цель..."
+                    class="w-full theme-input rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium text-center placeholder:opacity-60"
                     oninput="saveMainGoal(this.value)"
                 />
-                <span id="goal-saved-badge" class="absolute right-3 text-emerald-400 opacity-0 transition-opacity duration-300 pointer-events-none">
-                    <i data-lucide="check" class="w-4 h-4"></i>
+                <span id="goal-saved-badge" class="absolute right-2.5 text-emerald-400 opacity-0 transition-opacity duration-300 pointer-events-none">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </span>
             </div>
 
-            <!-- Десктопные контролы -->
-            <div class="hidden md:flex items-center gap-3 shrink-0">
-                <div class="flex items-center gap-1.5 theme-subtle p-1.5 rounded-full border theme-border" title="Выбрать тёмную тему">
-                    <button onclick="setTheme('oled')" data-theme-btn="oled" class="w-5 h-5 rounded-full bg-black border border-neutral-500 transition-transform hover:scale-110" aria-label="Pure Black OLED" title="Pure Black / OLED"></button>
-                    <button onclick="setTheme('obsidian')" data-theme-btn="obsidian" class="w-5 h-5 rounded-full bg-indigo-500 transition-transform hover:scale-110" aria-label="Обсидиан / Индиго" title="Обсидиан / Индиго"></button>
-                    <button onclick="setTheme('emerald')" data-theme-btn="emerald" class="w-5 h-5 rounded-full bg-emerald-500 transition-transform hover:scale-110" aria-label="Полночь / Изумруд" title="Полночь / Изумруд"></button>
-                    <button onclick="setTheme('amber')" data-theme-btn="amber" class="w-5 h-5 rounded-full bg-amber-500 transition-transform hover:scale-110" aria-label="Графит / Янтарь" title="Графит / Янтарь"></button>
-                    <button onclick="setTheme('amethyst')" data-theme-btn="amethyst" class="w-5 h-5 rounded-full bg-purple-500 transition-transform hover:scale-110" aria-label="Аметист / Неон" title="Аметист / Неон"></button>
-                    <button onclick="setTheme('rose')" data-theme-btn="rose" class="w-5 h-5 rounded-full bg-rose-500 transition-transform hover:scale-110" aria-label="Уголь / Роза" title="Уголь / Роза"></button>
+            <!-- Контролы: мини-меню тем + Итоги месяца -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+                <div class="relative">
+                    <button id="theme-menu-btn" onclick="toggleThemeMenu(event)" class="p-2 rounded-xl theme-subtle border theme-border hover:border-[var(--accent)] transition flex items-center justify-center" title="Выбрать тему">
+                        <i data-lucide="palette" class="w-4 h-4 theme-accent-text"></i>
+                    </button>
+                    <div id="theme-popover" class="hidden absolute right-0 top-full mt-2 w-52 theme-card rounded-2xl p-2 shadow-2xl border theme-border z-50 space-y-1">
+                        <div class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider theme-text-muted">Цвет интерфейса</div>
+                        <button onclick="selectThemeFromMenu('oled')" data-theme-item="oled" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition text-left">
+                            <span class="w-4 h-4 rounded-full bg-black border border-neutral-500 shrink-0"></span>
+                            <span>Pure Black / OLED</span>
+                        </button>
+                        <button onclick="selectThemeFromMenu('obsidian')" data-theme-item="obsidian" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition text-left">
+                            <span class="w-4 h-4 rounded-full bg-indigo-500 shrink-0"></span>
+                            <span>Обсидиан / Индиго</span>
+                        </button>
+                        <button onclick="selectThemeFromMenu('emerald')" data-theme-item="emerald" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition text-left">
+                            <span class="w-4 h-4 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span>Полночь / Изумруд</span>
+                        </button>
+                        <button onclick="selectThemeFromMenu('amber')" data-theme-item="amber" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition text-left">
+                            <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0"></span>
+                            <span>Графит / Янтарь</span>
+                        </button>
+                        <button onclick="selectThemeFromMenu('amethyst')" data-theme-item="amethyst" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition text-left">
+                            <span class="w-4 h-4 rounded-full bg-purple-500 shrink-0"></span>
+                            <span>Аметист / Неон</span>
+                        </button>
+                        <button onclick="selectThemeFromMenu('rose')" data-theme-item="rose" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-white/10 transition text-left">
+                            <span class="w-4 h-4 rounded-full bg-rose-500 shrink-0"></span>
+                            <span>Уголь / Роза</span>
+                        </button>
+                    </div>
                 </div>
 
-                <button onclick="openMonthlySummaryModal()" class="flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-full theme-subtle border theme-border hover:border-[var(--accent)] transition">
+                <button onclick="openMonthlySummaryModal()" class="flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3.5 py-2 rounded-xl theme-subtle border theme-border hover:border-[var(--accent)] transition" title="Итоги месяца">
                     <i data-lucide="bar-chart-3" class="w-4 h-4 theme-accent-text"></i>
-                    <span>Итоги месяца</span>
+                    <span class="hidden sm:inline">Итоги месяца</span>
                 </button>
             </div>
         </div>
@@ -342,121 +371,121 @@
     </div>
 
     <!-- НАВИГАЦИЯ ПО ВКЛАДКАМ -->
-    <nav class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-5">
-        <div class="inline-flex p-1.5 rounded-2xl theme-card gap-1 w-full sm:w-auto overflow-x-auto">
-            <button onclick="switchTab('today')" data-tab="today" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap">
-                <i data-lucide="sun" class="w-4 h-4"></i>
+    <nav class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 mt-3 sm:mt-4">
+        <div class="inline-flex p-1 rounded-xl theme-card gap-1 w-full sm:w-auto overflow-x-auto">
+            <button onclick="switchTab('today')" data-tab="today" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                <i data-lucide="sun" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                 <span>Сегодня</span>
             </button>
-            <button onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap">
-                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <button onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                 <span>Календарь</span>
             </button>
-            <button onclick="switchTab('habits')" data-tab="habits" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap">
-                <i data-lucide="flame" class="w-4 h-4"></i>
+            <button onclick="switchTab('habits')" data-tab="habits" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                <i data-lucide="flame" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                 <span>Привычки</span>
             </button>
-            <button onclick="switchTab('focus')" data-tab="focus" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap">
-                <i data-lucide="timer" class="w-4 h-4"></i>
+            <button onclick="switchTab('focus')" data-tab="focus" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                <i data-lucide="timer" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                 <span>Фокус</span>
             </button>
-            <button onclick="switchTab('learning')" data-tab="learning" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap">
-                <i data-lucide="headphones" class="w-4 h-4"></i>
+            <button onclick="switchTab('learning')" data-tab="learning" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                <i data-lucide="headphones" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                 <span>Обучение</span>
             </button>
-            <button onclick="switchTab('notes')" data-tab="notes" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap">
-                <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+            <button onclick="switchTab('notes')" data-tab="notes" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                <i data-lucide="notebook-pen" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                 <span>Заметки</span>
             </button>
         </div>
     </nav>
 
     <!-- ОСНОВНОЙ КОНТЕНТ -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-5">
 
         <!-- ==================== ВКЛАДКА 1: СЕГОДНЯ ==================== -->
-        <section id="section-today" class="tab-section space-y-5">
+        <section id="section-today" class="tab-section space-y-3 sm:space-y-4">
             <!-- Лаконичный блок «Цитата дня» с ежедневной сменой -->
-            <div class="theme-card rounded-3xl p-5 sm:p-6 flex items-start justify-between gap-4">
-                <div class="space-y-1.5 min-w-0">
-                    <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider theme-accent-text">
-                        <i data-lucide="quote" class="w-3.5 h-3.5"></i>
+            <div class="theme-card rounded-2xl p-3.5 sm:p-5 flex items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                    <div class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider theme-accent-text">
+                        <i data-lucide="quote" class="w-3 h-3"></i>
                         <span>Цитата дня</span>
                     </div>
-                    <p id="quote-text" class="text-sm sm:text-base font-medium leading-relaxed"></p>
-                    <div id="quote-author" class="text-xs theme-text-muted"></div>
+                    <p id="quote-text" class="text-xs sm:text-sm font-medium leading-relaxed"></p>
+                    <div id="quote-author" class="text-[11px] theme-text-muted"></div>
                 </div>
-                <button onclick="nextQuoteManual()" title="Следующая цитата" class="p-2 rounded-xl theme-subtle border theme-border hover:border-[var(--accent)] theme-text-muted hover:text-[var(--text-main)] transition shrink-0">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <button onclick="nextQuoteManual()" title="Следующая цитата" class="p-1.5 rounded-lg theme-subtle border theme-border hover:border-[var(--accent)] theme-text-muted hover:text-[var(--text-main)] transition shrink-0">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
 
             <!-- Круговые SVG-трекеры -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="theme-card rounded-3xl p-5 flex items-center gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5">
+                <div class="theme-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
                     <div id="today-ring-tasks" class="shrink-0"></div>
                     <div class="min-w-0">
-                        <div class="text-xs font-medium theme-text-muted uppercase tracking-wider">Задачи</div>
-                        <div id="today-tasks-stats" class="text-lg font-bold mt-0.5">0 / 0</div>
-                        <div id="today-date-label" class="text-xs theme-text-muted capitalize mt-1 truncate"></div>
+                        <div class="text-[10px] sm:text-xs font-medium theme-text-muted uppercase tracking-wider">Задачи</div>
+                        <div id="today-tasks-stats" class="text-base sm:text-lg font-bold mt-0.5">0 / 0</div>
+                        <div id="today-date-label" class="text-[11px] theme-text-muted capitalize mt-0.5 truncate"></div>
                     </div>
                 </div>
 
-                <div class="theme-card rounded-3xl p-5 flex items-center gap-5">
+                <div class="theme-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
                     <div id="today-ring-habits" class="shrink-0"></div>
                     <div class="min-w-0">
-                        <div class="text-xs font-medium theme-text-muted uppercase tracking-wider">Привычки</div>
-                        <div id="today-habits-stats" class="text-lg font-bold mt-0.5">0 / 0</div>
-                        <div id="today-habits-streak" class="inline-flex items-center gap-1 text-xs text-amber-400 mt-1">
-                            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                        <div class="text-[10px] sm:text-xs font-medium theme-text-muted uppercase tracking-wider">Привычки</div>
+                        <div id="today-habits-stats" class="text-base sm:text-lg font-bold mt-0.5">0 / 0</div>
+                        <div id="today-habits-streak" class="inline-flex items-center gap-1 text-[11px] text-amber-400 mt-0.5">
+                            <i data-lucide="flame" class="w-3 h-3"></i>
                             <span>Серия: 0 дн.</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="theme-card rounded-3xl p-5 flex items-center gap-5">
+                <div class="theme-card rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
                     <div id="today-ring-focus" class="shrink-0"></div>
                     <div class="min-w-0">
-                        <div class="text-xs font-medium theme-text-muted uppercase tracking-wider">Фокус сегодня</div>
-                        <div id="today-focus-stats" class="text-lg font-bold mt-0.5">0 мин</div>
-                        <div class="text-xs theme-accent-text mt-1">Цель дня: 2 ч</div>
+                        <div class="text-[10px] sm:text-xs font-medium theme-text-muted uppercase tracking-wider">Фокус сегодня</div>
+                        <div id="today-focus-stats" class="text-base sm:text-lg font-bold mt-0.5">0 мин</div>
+                        <div class="text-[11px] theme-accent-text mt-0.5">Цель дня: 2 ч</div>
                     </div>
                 </div>
             </div>
 
             <!-- Ежедневный опрос (Утро / Вечер) -->
-            <div class="theme-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-1 min-w-0">
-                    <h3 class="font-bold text-base flex items-center gap-2">
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-0.5 min-w-0">
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
                         <i data-lucide="message-square-heart" class="w-4 h-4 theme-accent-text"></i>
                         <span>Ежедневная рефлексия</span>
                     </h3>
-                    <p id="today-checkin-preview" class="text-xs theme-text-muted truncate">Напишите цель на день утром и подведите итоги вечером.</p>
+                    <p id="today-checkin-preview" class="text-[11px] sm:text-xs theme-text-muted truncate">Напишите цель на день утром и подведите итоги вечером.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <button onclick="openCheckinModal('morning')" class="px-3.5 py-2 rounded-xl text-xs font-semibold theme-subtle border theme-border hover:border-[var(--accent)] transition flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="openCheckinModal('morning')" class="px-3 py-1.5 rounded-xl text-xs font-semibold theme-subtle border theme-border hover:border-[var(--accent)] transition flex items-center gap-1.5">
                         <i data-lucide="sunrise" class="w-3.5 h-3.5 text-amber-400"></i>
                         <span>Цель на день</span>
                     </button>
-                    <button onclick="openCheckinModal('evening')" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                    <button onclick="openCheckinModal('evening')" class="theme-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
                         <i data-lucide="moon" class="w-3.5 h-3.5"></i>
                         <span>Итог дня</span>
                     </button>
-                    <button onclick="openCheckinHistoryModal()" class="px-3 py-2 rounded-xl text-xs font-medium theme-subtle border theme-border hover:opacity-80 transition">
+                    <button onclick="openCheckinHistoryModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium theme-subtle border theme-border hover:opacity-80 transition">
                         История
                     </button>
                 </div>
             </div>
 
             <!-- Быстрые списки задач и привычек -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="theme-card rounded-3xl p-5 flex flex-col gap-4">
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b theme-border">
-                        <h3 class="font-bold text-base flex items-center gap-2">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+                <div class="theme-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b theme-border">
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
                             <i data-lucide="list-todo" class="w-4 h-4 theme-accent-text"></i>
                             <span>Задачи на сегодня</span>
                         </h3>
-                        <button onclick="openTaskModal(getTodayKey())" class="theme-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1">
+                        <button onclick="openTaskModal(getTodayKey())" class="theme-btn-primary px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                             <span>Добавить</span>
                         </button>
@@ -464,13 +493,13 @@
                     <div id="today-tasks-list" class="flex flex-col gap-2"></div>
                 </div>
 
-                <div class="theme-card rounded-3xl p-5 flex flex-col gap-4">
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b theme-border">
-                        <h3 class="font-bold text-base flex items-center gap-2">
+                <div class="theme-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b theme-border">
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
                             <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
                             <span>Привычки на сегодня</span>
                         </h3>
-                        <button onclick="switchTab('habits')" class="px-3 py-1.5 rounded-xl text-xs font-medium theme-subtle border theme-border hover:border-[var(--accent)] transition">
+                        <button onclick="switchTab('habits')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-border hover:border-[var(--accent)] transition">
                             Календарь
                         </button>
                     </div>
@@ -479,39 +508,39 @@
             </div>
 
             <!-- Мини-трекеры серий -->
-            <div class="theme-card rounded-3xl p-5">
-                <div class="text-xs font-semibold uppercase tracking-wider theme-text-muted mb-3">Мини-трекеры серий</div>
-                <div id="today-habit-rings-row" class="flex flex-wrap gap-3"></div>
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4">
+                <div class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted mb-2.5">Мини-трекеры серий</div>
+                <div id="today-habit-rings-row" class="flex flex-wrap gap-2.5"></div>
             </div>
         </section>
 
         <!-- ==================== ВКЛАДКА 2: КАЛЕНДАРЬ (ASANA) ==================== -->
-        <section id="section-calendar" class="tab-section hidden">
+        <section id="section-calendar" class="tab-section hidden space-y-3 sm:space-y-4">
             <div class="theme-card rounded-2xl overflow-hidden flex flex-col">
-                <div class="px-4 py-3 border-b theme-border flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 flex-wrap">
+                <div class="px-3 sm:px-4 py-2.5 border-b theme-border flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 flex-wrap">
                         <div class="flex items-center rounded-lg border theme-border overflow-hidden theme-subtle">
                             <button onclick="navigateCalendar(-1)" class="p-1.5 hover:bg-white/10 transition" title="Назад">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="goToToday()" class="px-3 py-1.5 text-xs font-medium border-x theme-border hover:bg-white/10 transition">
+                            <button onclick="goToToday()" class="px-2.5 py-1.5 text-xs font-medium border-x theme-border hover:bg-white/10 transition">
                                 Сегодня
                             </button>
                             <button onclick="navigateCalendar(1)" class="p-1.5 hover:bg-white/10 transition" title="Вперёд">
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
                         </div>
-                        <h2 id="calendar-range-title" class="text-base sm:text-lg font-semibold capitalize"></h2>
+                        <h2 id="calendar-range-title" class="text-sm sm:text-base font-semibold capitalize"></h2>
                     </div>
 
-                    <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <div class="inline-flex p-0.5 rounded-lg border theme-border theme-subtle">
-                            <button onclick="setCalendarView('month')" data-cal-view="month" class="cal-view-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Месяц</button>
-                            <button onclick="setCalendarView('week')" data-cal-view="week" class="cal-view-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Неделя</button>
+                            <button onclick="setCalendarView('month')" data-cal-view="month" class="cal-view-btn px-2.5 py-1 rounded-md text-xs font-medium transition">Месяц</button>
+                            <button onclick="setCalendarView('week')" data-cal-view="week" class="cal-view-btn px-2.5 py-1 rounded-md text-xs font-medium transition">Неделя</button>
                         </div>
-                        <button onclick="openTaskModal(getTodayKey())" class="theme-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                        <button onclick="openTaskModal(getTodayKey())" class="theme-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Добавить задачу</span>
+                            <span>Добавить</span>
                         </button>
                     </div>
                 </div>
@@ -531,91 +560,114 @@
                     </div>
                 </div>
             </div>
+
+            <!-- БЛОК «ПРОЕКТЫ КАЛЕНДАРЯ» ВНИЗУ -->
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="folder-kanban" class="w-4 h-4 theme-accent-text"></i>
+                        <h3 class="text-sm font-bold">Проекты календаря</h3>
+                    </div>
+                    <form onsubmit="addProject(event)" class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                        <input id="new-project-name" type="text" required placeholder="Новый проект..." class="theme-input flex-1 sm:w-44 min-w-0 px-3 py-1.5 rounded-lg text-xs">
+                        <input id="new-project-color" type="color" value="#6366f1" class="w-8 h-8 rounded-lg border theme-border bg-transparent cursor-pointer shrink-0 p-0.5" title="Цвет проекта">
+                        <button type="submit" class="theme-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Создать</span>
+                        </button>
+                    </form>
+                </div>
+                <div id="calendar-projects-list" class="flex flex-wrap items-center gap-2"></div>
+            </div>
         </section>
 
         <!-- ==================== ВКЛАДКА 3: ПРИВЫЧКИ ==================== -->
-        <section id="section-habits" class="tab-section hidden space-y-5">
-            <div class="theme-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-                <div class="flex items-center gap-3 flex-wrap">
+        <section id="section-habits" class="tab-section hidden space-y-3 sm:space-y-4">
+            <div class="theme-card rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between overflow-hidden">
+                <div class="flex items-center gap-2 flex-wrap">
                     <div class="flex items-center rounded-lg border theme-border overflow-hidden theme-subtle">
                         <button onclick="changeHabitMonth(-1)" class="p-1.5 hover:bg-white/10 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                        <span id="habit-month-title" class="px-3 py-1.5 text-sm font-semibold capitalize min-w-[140px] text-center"></span>
+                        <span id="habit-month-title" class="px-2.5 py-1 text-xs sm:text-sm font-semibold capitalize min-w-[120px] text-center"></span>
                         <button onclick="changeHabitMonth(1)" class="p-1.5 hover:bg-white/10 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                     </div>
-                    <button onclick="resetHabitMonthToCurrent()" class="px-3 py-1.5 text-xs font-medium rounded-lg theme-subtle border theme-border hover:border-[var(--accent)] transition">Текущий месяц</button>
+                    <button onclick="resetHabitMonthToCurrent()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg theme-subtle border theme-border hover:border-[var(--accent)] transition whitespace-nowrap">Текущий месяц</button>
+                    <div class="inline-flex p-0.5 rounded-lg border theme-border theme-subtle">
+                        <button onclick="setHabitView('week')" data-habit-view="week" class="habit-view-btn px-2.5 py-1 rounded-md text-xs font-semibold theme-accent-soft">Неделя</button>
+                        <button onclick="setHabitView('month')" data-habit-view="month" class="habit-view-btn px-2.5 py-1 rounded-md text-xs font-medium theme-text-muted">Месяц</button>
+                    </div>
                 </div>
 
-                <form onsubmit="addHabit(event)" class="flex gap-2 w-full lg:w-auto">
-                    <input id="habit-name-input" type="text" required placeholder="Новая привычка..." class="theme-input flex-1 lg:w-64 px-4 py-2 rounded-xl text-sm">
-                    <button type="submit" class="theme-btn-primary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shrink-0">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
+                <form onsubmit="addHabit(event)" class="flex gap-2 w-full lg:w-auto min-w-0">
+                    <input id="habit-name-input" type="text" required placeholder="Новая привычка..." class="theme-input flex-1 min-w-0 lg:w-56 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                    <button type="submit" class="theme-btn-primary px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                         <span>Добавить</span>
                     </button>
                 </form>
             </div>
 
-            <div class="theme-card rounded-3xl p-5 space-y-3">
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base">Линия прогресса по неделям (%)</h3>
-                        <p class="text-xs theme-text-muted">Насколько % выполнены все привычки в конце каждой недели</p>
+                        <h3 class="font-bold text-sm">Линия прогресса по неделям (%)</h3>
+                        <p class="text-[11px] theme-text-muted">Насколько % выполнены все привычки в конце каждой недели</p>
                     </div>
-                    <div id="habit-month-avg" class="text-xs font-semibold px-3 py-1.5 rounded-full theme-accent-soft"></div>
+                    <div id="habit-month-avg" class="text-[11px] font-semibold px-2.5 py-1 rounded-full theme-accent-soft"></div>
                 </div>
                 <div id="habit-line-chart" class="w-full overflow-x-auto"></div>
             </div>
 
-            <div class="theme-card rounded-3xl p-4 sm:p-5 overflow-x-auto">
+            <div class="theme-card rounded-2xl p-3 sm:p-4 overflow-x-auto">
                 <div id="habits-calendar-container"></div>
             </div>
         </section>
 
         <!-- ==================== ВКЛАДКА 4: ФОКУС (ТАЙМЕР И КАЛЕНДАРЬ) ==================== -->
-        <section id="section-focus" class="tab-section hidden space-y-5">
-            <div class="theme-card rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="flex flex-col items-center md:items-start gap-2">
-                    <div id="active-focus-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-accent-soft text-xs font-semibold">
+        <section id="section-focus" class="tab-section hidden space-y-3 sm:space-y-4">
+            <div class="theme-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex flex-col items-center md:items-start gap-1.5">
+                    <div id="active-focus-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full theme-accent-soft text-[11px] font-semibold">
                         <i data-lucide="timer" class="w-3.5 h-3.5"></i>
                         <span id="active-focus-name">Выберите фокус</span>
                     </div>
-                    <div id="focus-timer-display" class="text-5xl sm:text-6xl font-bold tracking-tight tabular-nums">00:00:00</div>
+                    <div id="focus-timer-display" class="text-4xl sm:text-5xl font-bold tracking-tight tabular-nums">00:00:00</div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <button id="focus-start-btn" onclick="toggleFocusTimer()" class="theme-btn-primary px-6 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2 shadow-md">
+                <div class="flex items-center gap-2.5">
+                    <button id="focus-start-btn" onclick="toggleFocusTimer()" class="theme-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-md">
                         <i data-lucide="play" class="w-4 h-4"></i>
                         <span>Старт</span>
                     </button>
-                    <button onclick="saveAndResetFocusTimer()" class="px-5 py-3 rounded-2xl text-sm font-semibold theme-subtle border theme-border hover:border-[var(--accent)] transition flex items-center gap-2">
+                    <button onclick="saveAndResetFocusTimer()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold theme-subtle border theme-border hover:border-[var(--accent)] transition flex items-center gap-1.5">
                         <i data-lucide="square" class="w-4 h-4"></i>
                         <span>Сохранить</span>
                     </button>
                 </div>
             </div>
 
-            <div class="theme-card rounded-3xl p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="font-bold text-base">Категории фокуса</h3>
-                        <p class="text-xs theme-text-muted">Нажмите на иконку, чтобы выбрать фокус и увидеть время за сегодня</p>
+                        <h3 class="font-bold text-sm sm:text-base">Категории фокуса</h3>
+                        <p class="text-[11px] theme-text-muted">Нажмите на иконку, чтобы выбрать фокус</p>
                     </div>
-                    <button onclick="openFocusCategoryModal()" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                    <button onclick="openFocusCategoryModal()" class="theme-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                         <span>Новый фокус</span>
                     </button>
                 </div>
-                <div id="focus-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+                <div id="focus-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"></div>
             </div>
 
-            <div class="theme-card rounded-3xl p-5 space-y-4">
-                <div class="flex items-center justify-between gap-3">
-                    <h3 class="font-bold text-base flex items-center gap-2">
+            <div class="theme-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
                         <i data-lucide="calendar" class="w-4 h-4 theme-accent-text"></i>
                         <span>Календарь фокус-сессий</span>
                     </h3>
                     <div class="flex items-center rounded-lg border theme-border overflow-hidden theme-subtle">
                         <button onclick="changeFocusMonth(-1)" class="p-1.5 hover:bg-white/10 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                        <span id="focus-month-title" class="px-3 py-1.5 text-xs font-semibold capitalize min-w-[120px] text-center"></span>
+                        <span id="focus-month-title" class="px-2.5 py-1 text-xs font-semibold capitalize min-w-[110px] text-center"></span>
                         <button onclick="changeFocusMonth(1)" class="p-1.5 hover:bg-white/10 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                     </div>
                 </div>
@@ -631,26 +683,25 @@
         </section>
 
         <!-- ==================== ВКЛАДКА 5: ОБУЧЕНИЕ ==================== -->
-        <section id="section-learning" class="tab-section hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
+        <section id="section-learning" class="tab-section hidden space-y-3 sm:space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="inline-flex p-1 rounded-2xl theme-card gap-1">
-                    <button onclick="switchLearningSubtab('audio')" data-subtab="audio" class="subtab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition">
+                    <button onclick="switchLearningSubtab('audio')" data-subtab="audio" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition theme-accent-soft">
                         <i data-lucide="book-headphones" class="w-4 h-4"></i>
                         <span>Аудиокниги</span>
                     </button>
-                    <button onclick="switchLearningSubtab('video')" data-subtab="video" class="subtab-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition">
+                    <button onclick="switchLearningSubtab('video')" data-subtab="video" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition theme-text-muted hover:opacity-80">
                         <i data-lucide="play-circle" class="w-4 h-4"></i>
                         <span>Фокус-видео</span>
                     </button>
                 </div>
 
-                <button id="btn-open-book-modal" onclick="openBookModal()" class="theme-btn-primary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm">
+                <button id="btn-open-book-modal" onclick="openBookModal()" class="theme-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Добавить аудиокнигу</span>
                 </button>
             </div>
 
-            <!-- АУДИОКНИГИ -->
             <div id="subtab-audio" class="space-y-5">
                 <div id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
 
@@ -687,7 +738,7 @@
                                     <label class="px-4 py-2 rounded-full text-xs font-semibold theme-subtle border theme-border hover:border-[var(--accent)] flex items-center gap-1.5 cursor-pointer transition">
                                         <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                                         <span>Добавить главу</span>
-                                        <input type="file" accept="audio/*" multiple class="hidden" onchange="handleChapterUpload(event)">
+                                        <input type="file" accept="audio/*,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg,audio/flac,audio/webm,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus,.wma,.amr,.3gp,.mp4,.webm" multiple class="hidden" onchange="handleChapterUpload(event)">
                                     </label>
                                     <label class="px-4 py-2 rounded-full text-xs font-semibold theme-subtle border theme-border hover:border-[var(--accent)] flex items-center gap-1.5 cursor-pointer transition">
                                         <i data-lucide="image" class="w-3.5 h-3.5"></i>
@@ -773,64 +824,105 @@
 
         <!-- ==================== ВКЛАДКА 6: ЗАМЕТКИ ==================== -->
         <section id="section-notes" class="tab-section hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 min-h-[540px]">
-                <div class="theme-card rounded-3xl p-4 flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-2 pb-2 border-b theme-border">
-                        <h2 class="font-bold text-base">Заметки</h2>
-                        <button onclick="createNewNote()" class="theme-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Новая</span>
+            <!-- ЭКРАН 1: СПИСОК ПАПОК (как в Заметках на iPhone) -->
+            <div id="notes-folders-view" class="space-y-3 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Папки</h2>
+                    <div class="flex items-center gap-2">
+                        <button onclick="createNewNote('nf_default')" class="theme-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5" title="Быстрая заметка в папку «Заметки»">
+                            <i data-lucide="square-pen" class="w-3.5 h-3.5"></i>
+                            <span>Новая заметка</span>
                         </button>
                     </div>
-                    <div id="notes-list" class="flex-1 flex flex-col gap-2 overflow-y-auto max-h-[480px] pr-1"></div>
                 </div>
 
-                <div class="lg:col-span-2 theme-card rounded-3xl p-5 flex flex-col gap-3">
-                    <div id="note-editor-empty" class="hidden flex-1 flex flex-col items-center justify-center theme-text-muted text-sm py-16">
-                        <i data-lucide="notebook-pen" class="w-10 h-10 mb-3 opacity-40"></i>
-                        <span>Выберите заметку или создайте новую</span>
+                <form onsubmit="addNoteFolder(event)" class="theme-card rounded-2xl p-2.5 flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-4 h-4 theme-text-muted ml-1.5 shrink-0"></i>
+                    <input id="new-note-folder-input" type="text" required placeholder="Создать новую папку..." class="theme-input flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm border-0 bg-transparent focus:ring-0">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl theme-subtle border theme-border hover:border-[var(--accent)] text-xs font-semibold shrink-0 transition">
+                        Добавить
+                    </button>
+                </form>
+
+                <div id="note-folders-list" class="theme-card rounded-2xl overflow-hidden divide-y theme-border"></div>
+            </div>
+
+            <!-- ЭКРАН 2: ВНУТРИ ПАПКИ (СПИСОК ЗАМЕТОК + РЕДАКТОР) -->
+            <div id="notes-folder-detail-view" class="hidden space-y-3">
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <button onclick="closeNoteFolderView()" class="inline-flex items-center gap-1.5 text-sm font-semibold theme-accent-text hover:opacity-80 transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span>Папки</span>
+                    </button>
+                    <h2 id="active-folder-title" class="text-base sm:text-lg font-bold truncate">Заметки</h2>
+                    <button onclick="createNewNote(activeNoteFolderId)" class="theme-btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Заметка</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 min-h-[480px]">
+                    <div class="theme-card rounded-2xl p-3 sm:p-4 flex flex-col gap-2">
+                        <div id="notes-list" class="flex-1 flex flex-col gap-1.5 overflow-y-auto max-h-[420px] pr-1"></div>
                     </div>
 
-                    <div id="note-editor-content" class="flex-1 flex flex-col gap-3">
-                        <div class="flex items-center justify-between gap-3">
-                            <input id="note-title-input" type="text" placeholder="Заголовок заметки..." class="theme-input flex-1 px-4 py-2.5 rounded-xl text-base font-semibold" oninput="saveActiveNote()">
-                            <button onclick="deleteActiveNote()" class="p-2.5 rounded-xl theme-subtle border theme-border text-red-400 hover:bg-red-500/10 transition" title="Удалить заметку">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                    <div class="lg:col-span-2 theme-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2.5">
+                        <div id="note-editor-empty" class="hidden flex-1 flex flex-col items-center justify-center theme-text-muted text-sm py-14">
+                            <i data-lucide="notebook-pen" class="w-9 h-9 mb-2.5 opacity-40"></i>
+                            <span>Выберите заметку или создайте новую</span>
                         </div>
-                        <textarea id="note-body-input" placeholder="Начните писать..." class="theme-input flex-1 w-full px-4 py-3 rounded-2xl text-sm leading-relaxed resize-none min-h-[380px]" oninput="saveActiveNote()"></textarea>
-                        <div id="note-updated-label" class="text-[11px] theme-text-muted text-right">Сохранено</div>
+
+                        <div id="note-editor-content" class="flex-1 flex flex-col gap-2.5">
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                                <input id="note-title-input" type="text" placeholder="Заголовок заметки..." class="theme-input flex-1 min-w-0 px-3 py-2 rounded-xl text-sm sm:text-base font-semibold" oninput="saveActiveNote()">
+                                <select id="note-folder-select" onchange="moveActiveNoteToFolder(this.value)" class="theme-input px-2.5 py-2 rounded-xl text-xs max-w-[140px]" title="Папка заметки"></select>
+                                <button onclick="deleteActiveNote()" class="p-2 rounded-xl theme-subtle border theme-border text-red-400 hover:bg-red-500/10 transition shrink-0" title="Удалить заметку">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <textarea id="note-body-input" placeholder="Начните писать..." class="theme-input flex-1 w-full px-3.5 py-2.5 rounded-xl text-sm leading-relaxed resize-none min-h-[340px]" oninput="saveActiveNote()"></textarea>
+                            <div id="note-updated-label" class="text-[11px] theme-text-muted text-right">Сохранено</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- МОДАЛКА: Новая задача в календаре -->
+    <!-- МОДАЛКА: Создание / редактирование задачи в календаре -->
     <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="theme-card rounded-2xl max-w-md w-full p-5 space-y-4">
+        <div class="theme-card rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-3.5">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold">Новая задача</h3>
+                <h3 id="task-modal-heading" class="text-base font-bold">Новая задача</h3>
                 <button onclick="closeTaskModal()" class="p-1.5 rounded-lg theme-subtle theme-text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form onsubmit="submitTaskModal(event)" class="space-y-3.5">
+            <form onsubmit="submitTaskModal(event)" class="space-y-3">
+                <input type="hidden" id="modal-task-id" value="">
                 <div>
                     <label class="block text-xs font-medium theme-text-muted mb-1">Название</label>
-                    <input id="modal-task-title" type="text" required placeholder="Что нужно сделать?" class="theme-input w-full px-3.5 py-2 rounded-lg text-sm">
+                    <input id="modal-task-title" type="text" required placeholder="Что нужно сделать?" class="theme-input w-full px-3 py-2 rounded-lg text-sm">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium theme-text-muted mb-1">Описание задачи</label>
+                    <textarea id="modal-task-description" rows="3" placeholder="Подробности, ссылки, чек-лист..." class="theme-input w-full px-3 py-2 rounded-lg text-sm resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-xs font-medium theme-text-muted mb-1">Дата</label>
-                        <input id="modal-task-date" type="date" required class="theme-input w-full px-3 py-2 rounded-lg text-xs">
+                        <input id="modal-task-date" type="date" required class="theme-input w-full px-2.5 py-2 rounded-lg text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-medium theme-text-muted mb-1">Напоминание</label>
-                        <input id="modal-task-time" type="time" class="theme-input w-full px-3 py-2 rounded-lg text-xs">
+                        <input id="modal-task-time" type="time" class="theme-input w-full px-2.5 py-2 rounded-lg text-xs">
                     </div>
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeTaskModal()" class="px-4 py-2 rounded-lg text-xs font-medium theme-subtle theme-text-muted">Отмена</button>
-                    <button type="submit" class="theme-btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Создать</button>
+                <div>
+                    <label class="block text-xs font-medium theme-text-muted mb-1">Проект</label>
+                    <select id="modal-task-project" class="theme-input w-full px-3 py-2 rounded-lg text-xs"></select>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeTaskModal()" class="px-3.5 py-2 rounded-lg text-xs font-medium theme-subtle theme-text-muted">Отмена</button>
+                    <button id="task-modal-submit-btn" type="submit" class="theme-btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Создать</button>
                 </div>
             </form>
         </div>
@@ -1048,10 +1140,14 @@
         const defaultState = {
             theme: 'oled',
             mainGoal: '',
+            projects: [
+                { id: 'proj_personal', name: 'Личное', color: '#6366f1' },
+                { id: 'proj_work', name: 'Работа', color: '#10b981' }
+            ],
             calendarTasks: [
-                { id: 'ct1', date: getTodayKey(), title: 'Составить план на день', done: true, remindTime: '', notified: true },
-                { id: 'ct2', date: getTodayKey(), title: 'Глубокая работа над проектом', done: false, remindTime: '', notified: false },
-                { id: 'ct3', date: getTodayKey(), title: 'Послушать 1 главу аудиокниги', done: false, remindTime: '', notified: false }
+                { id: 'ct1', date: getTodayKey(), title: 'Составить план на день', description: '', projectId: 'proj_personal', done: true, remindTime: '', notified: true },
+                { id: 'ct2', date: getTodayKey(), title: 'Глубокая работа над проектом', description: 'Сфокусироваться на главной задаче без отвлечений.', projectId: 'proj_work', done: false, remindTime: '', notified: false },
+                { id: 'ct3', date: getTodayKey(), title: 'Послушать 1 главу аудиокниги', description: '', projectId: 'proj_personal', done: false, remindTime: '', notified: false }
             ],
             habits: [
                 { id: 'h1', name: 'Чтение 30 минут', completedDates: getRecentSampleDates([0, 1, 2, 4, 5, 7, 8]) },
@@ -1071,15 +1167,23 @@
             videos: [
                 { id: 'v1', title: 'Lofi Hip Hop Radio — Музыка для фокуса', url: 'https://www.youtube.com/embed/jfKfPfyJRdk', type: 'youtube', isLocal: false, watched: false }
             ],
+            noteFolders: [
+                { id: 'nf_default', name: 'Заметки', isDefault: true },
+                { id: 'nf_ideas', name: 'Идеи' },
+                { id: 'nf_study', name: 'Учёба' }
+            ],
             notes: [
-                { id: 'n1', title: 'Добро пожаловать в заметки', body: 'Записывайте сюда идеи, конспекты и планы. Всё сохраняется автоматически.', updatedAt: new Date().toISOString() }
+                { id: 'n1', title: 'Добро пожаловать в заметки', body: 'Записывайте сюда идеи, конспекты и планы. Всё сохраняется автоматически.', folderId: 'nf_default', updatedAt: new Date().toISOString() }
             ]
         };
 
         let state = loadState();
+        let selectedProjectId = 'all';
+        let activeNoteFolderId = null;
         let calendarView = 'month';
         let calendarAnchorDate = new Date();
         let habitAnchorDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        let habitView = 'week';
         let focusAnchorDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
         let draggedTaskId = null;
 
@@ -1101,7 +1205,19 @@
         function loadState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) return { ...defaultState, ...JSON.parse(saved) };
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const folders = Array.isArray(parsed.noteFolders) && parsed.noteFolders.length ? parsed.noteFolders : [...defaultState.noteFolders];
+                    if (!folders.some(f => f.id === 'nf_default')) {
+                        folders.unshift({ id: 'nf_default', name: 'Заметки', isDefault: true });
+                    }
+                    return {
+                        ...defaultState,
+                        ...parsed,
+                        projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : defaultState.projects,
+                        noteFolders: folders
+                    };
+                }
             } catch (e) {}
             return JSON.parse(JSON.stringify(defaultState));
         }
@@ -1110,6 +1226,15 @@
         }
 
         // ===================== ТЕМЫ И ШАПКА =====================
+        function toggleThemeMenu(e) {
+            e.stopPropagation();
+            const popover = document.getElementById('theme-popover');
+            popover.classList.toggle('hidden');
+        }
+        function selectThemeFromMenu(themeName) {
+            setTheme(themeName);
+            document.getElementById('theme-popover').classList.add('hidden');
+        }
         function setTheme(themeName) {
             const validTheme = themeName || 'oled';
             state.theme = validTheme;
@@ -1118,11 +1243,11 @@
             try { localStorage.setItem('focus_app_theme', validTheme); } catch (e) {}
             saveState();
 
-            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-                if (btn.getAttribute('data-theme-btn') === validTheme) {
-                    btn.classList.add('ring-2', 'ring-white', 'scale-110');
+            document.querySelectorAll('[data-theme-item]').forEach(btn => {
+                if (btn.getAttribute('data-theme-item') === validTheme) {
+                    btn.classList.add('theme-accent-soft', 'font-semibold');
                 } else {
-                    btn.classList.remove('ring-2', 'ring-white', 'scale-110');
+                    btn.classList.remove('theme-accent-soft', 'font-semibold');
                 }
             });
             renderTodayDashboard();
@@ -1203,8 +1328,20 @@
             { text: 'Ваше время ограничено, не тратьте его на проживание чужой жизни.', author: 'Стив Джобс' },
             { text: 'Маленькие ежедневные улучшения со временем приводят к потрясающим результатам.', author: 'Джеймс Клир' },
             { text: 'Фокус — это умение сказать «нет» сотням хороших идей ради одной главной.', author: 'Грег МакКеон' },
-            { text: 'Порядок в делах начинается с ясности в мыслях.', author: 'Конфуций' }
+            { text: 'Порядок в делах начинается с ясности в мыслях.', author: 'Конфуций' },
+            { text: 'Успех — это способность идти от поражения к поражению, не теряя энтузиазма.', author: 'Уинстон Черчилль' },
+            { text: 'Не ждите. Время никогда не будет подходящим.', author: 'Наполеон Хилл' },
+            { text: 'Путь в тысячу ли начинается с одного шага.', author: 'Лао-цзы' },
+            { text: 'Дисциплина — это мост между целями и достижениями.', author: 'Джим Рон' },
+            { text: 'Если вы не готовы рискнуть обычным, вам придётся довольствоваться заурядным.', author: 'Джим Рон' },
+            { text: 'Всё, что вы можете вообразить, реально.', author: 'Пабло Пикассо' },
+            { text: 'Лучший способ предсказать будущее — создать его.', author: 'Питер Друкер' },
+            { text: 'Мы становимся тем, о чём думаем большую часть времени.', author: 'Эрл Найтингейл' },
+            { text: 'Сложности готовят обычных людей к необычной судьбе.', author: 'К. С. Льюис' },
+            { text: 'Делай сегодня то, что другие не хотят, чтобы завтра жить так, как другие не могут.', author: 'Джаред Лето' }
         ];
+
+        const QUOTE_CACHE_KEY = 'focus_daily_quote_cache_v1';
 
         function getDayOfYear() {
             const now = new Date();
@@ -1213,19 +1350,66 @@
         }
 
         let currentQuoteIndex = getDayOfYear() % QUOTES_LIBRARY.length;
+        let activeDailyQuote = null;
 
-        function renderQuoteOfDay() {
-            const q = QUOTES_LIBRARY[currentQuoteIndex] || QUOTES_LIBRARY[0];
+        function displayQuote(q) {
             const textEl = document.getElementById('quote-text');
             const authorEl = document.getElementById('quote-author');
-            if (!textEl || !authorEl) return;
+            if (!textEl || !authorEl || !q) return;
             textEl.textContent = `«${q.text}»`;
-            authorEl.textContent = `— ${q.author}`;
+            authorEl.textContent = `— ${q.author || 'Неизвестный автор'}`;
+        }
+
+        async function fetchOnlineQuote(forceNew = false) {
+            const todayKey = getTodayKey();
+            if (!forceNew) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(QUOTE_CACHE_KEY) || 'null');
+                    if (cached && cached.date === todayKey && cached.text) {
+                        activeDailyQuote = cached;
+                        displayQuote(cached);
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            try {
+                const res = await fetch('https://api.forismatic.com/api/1.0/?method=getQuote&format=json&lang=ru');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.quoteText) {
+                        const q = {
+                            date: todayKey,
+                            text: data.quoteText.trim(),
+                            author: (data.quoteAuthor || 'Народная мудрость').trim()
+                        };
+                        activeDailyQuote = q;
+                        try { localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(q)); } catch (e) {}
+                        displayQuote(q);
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Фоллбек на встроенную библиотеку цитат
+            }
+
+            const fallback = QUOTES_LIBRARY[currentQuoteIndex % QUOTES_LIBRARY.length];
+            activeDailyQuote = { date: todayKey, ...fallback };
+            displayQuote(activeDailyQuote);
+        }
+
+        function renderQuoteOfDay() {
+            if (activeDailyQuote) {
+                displayQuote(activeDailyQuote);
+                return;
+            }
+            displayQuote(QUOTES_LIBRARY[currentQuoteIndex % QUOTES_LIBRARY.length]);
+            fetchOnlineQuote(false);
         }
 
         function nextQuoteManual() {
             currentQuoteIndex = (currentQuoteIndex + 1) % QUOTES_LIBRARY.length;
-            renderQuoteOfDay();
+            fetchOnlineQuote(true);
         }
 
         // ===================== ЭКРАН «СЕГОДНЯ» =====================
@@ -1265,17 +1449,24 @@
 
             const tasksListEl = document.getElementById('today-tasks-list');
             tasksListEl.innerHTML = todayTasks.length === 0
-                ? `<div class="text-sm theme-text-muted py-6 text-center">На сегодня задач нет.</div>`
-                : todayTasks.map(t => `
-                    <div class="flex items-center gap-3 px-3 py-2.5 rounded-2xl theme-subtle border theme-border hover:border-[var(--accent)]/60 transition">
+                ? `<div class="text-xs sm:text-sm theme-text-muted py-5 text-center">На сегодня задач нет.</div>`
+                : todayTasks.map(t => {
+                    const proj = state.projects.find(p => p.id === t.projectId);
+                    return `
+                    <div onclick="openEditTaskModal('${t.id}')" class="cursor-pointer flex items-center gap-2.5 px-3 py-2 rounded-xl theme-subtle border theme-border hover:border-[var(--accent)]/60 transition">
                         <button onclick="toggleCalendarTask(event, '${t.id}')" class="asana-check ${t.done ? 'checked' : ''}"><i data-lucide="check" class="w-3 h-3"></i></button>
                         <div class="flex-1 min-w-0">
-                            <div class="text-sm font-medium ${t.done ? 'line-through theme-text-muted' : ''}">${escapeHtml(t.title)}</div>
-                            ${t.remindTime ? `<div class="text-[11px] theme-accent-text flex items-center gap-1 mt-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${t.remindTime}</div>` : ''}
+                            <div class="text-xs sm:text-sm font-medium ${t.done ? 'line-through theme-text-muted' : ''}">${escapeHtml(t.title)}</div>
+                            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                ${proj ? `<span class="inline-flex items-center gap-1 text-[10px] theme-text-muted"><span class="w-2 h-2 rounded-full" style="background-color:${proj.color};"></span>${escapeHtml(proj.name)}</span>` : ''}
+                                ${t.remindTime ? `<span class="text-[10px] theme-accent-text flex items-center gap-0.5"><i data-lucide="clock" class="w-2.5 h-2.5"></i>${t.remindTime}</span>` : ''}
+                                ${t.description ? `<span class="text-[10px] theme-text-muted flex items-center gap-0.5" title="Есть описание"><i data-lucide="align-left" class="w-2.5 h-2.5"></i>Описание</span>` : ''}
+                            </div>
                         </div>
-                        <button onclick="deleteCalendarTask(event, '${t.id}')" class="theme-text-muted hover:text-red-400 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        <button onclick="deleteCalendarTask(event, '${t.id}')" class="theme-text-muted hover:text-red-400 p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
                     </div>
-                `).join('');
+                `;
+                }).join('');
 
             const habitsListEl = document.getElementById('today-habits-list');
             habitsListEl.innerHTML = state.habits.length === 0
@@ -1310,6 +1501,122 @@
                 }).join('');
 
             lucide.createIcons();
+        }
+        // ===================== КАЛЕНДАРЬ ASANA + ПРОЕКТЫ =====================
+        function addProject(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-project-name');
+            const colorInput = document.getElementById('new-project-color');
+            const name = nameInput.value.trim();
+            if (!name) return;
+            const newProj = { id: 'proj_' + Date.now(), name, color: colorInput.value || '#6366f1' };
+            state.projects.push(newProj);
+            nameInput.value = '';
+            saveState();
+            renderCalendarProjects();
+            renderCalendar();
+        }
+        function selectProject(projectId) {
+            selectedProjectId = projectId;
+            renderCalendarProjects();
+            renderCalendar();
+        }
+        function deleteProject(e, projectId) {
+            e.stopPropagation();
+            state.projects = state.projects.filter(p => p.id !== projectId);
+            state.calendarTasks.forEach(t => { if (t.projectId === projectId) t.projectId = ''; });
+            if (selectedProjectId === projectId) selectedProjectId = 'all';
+            saveState();
+            renderCalendarProjects();
+            renderCalendar();
+            renderTodayDashboard();
+        }
+        function renderCalendarProjects() {
+            const listEl = document.getElementById('calendar-projects-list');
+            if (!listEl) return;
+            const allActive = selectedProjectId === 'all';
+            listEl.innerHTML = `
+                <button onclick="selectProject('all')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${allActive ? 'theme-accent-soft border-[var(--accent)]' : 'theme-subtle theme-border hover:border-[var(--accent)]'}">
+                    <span>Все проекты</span>
+                    <span class="text-[10px] opacity-75">(${state.calendarTasks.length})</span>
+                </button>
+                ${state.projects.map(p => {
+                    const isActive = selectedProjectId === p.id;
+                    const count = state.calendarTasks.filter(t => t.projectId === p.id).length;
+                    return `
+                        <div onclick="selectProject('${p.id}')" class="group cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${isActive ? 'theme-accent-soft border-[var(--accent)] font-semibold' : 'theme-subtle theme-border hover:border-[var(--accent)]'}">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${p.color};"></span>
+                            <span>${escapeHtml(p.name)}</span>
+                            <span class="text-[10px] theme-text-muted">(${count})</span>
+                            <button onclick="deleteProject(event, '${p.id}')" class="ml-0.5 theme-text-muted hover:text-red-400 opacity-60 group-hover:opacity-100" title="Удалить проект">
+                                <i data-lucide="x" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+            lucide.createIcons();
+        }
+        function populateTaskProjectSelect(currentProjId) {
+            const sel = document.getElementById('modal-task-project');
+            sel.innerHTML = `<option value="">Без проекта</option>` +
+                state.projects.map(p => `<option value="${p.id}" ${p.id === currentProjId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+        }
+        function openTaskModal(dateKey) {
+            document.getElementById('modal-task-id').value = '';
+            document.getElementById('task-modal-heading').textContent = 'Новая задача';
+            document.getElementById('task-modal-submit-btn').textContent = 'Создать';
+            document.getElementById('modal-task-title').value = '';
+            document.getElementById('modal-task-description').value = '';
+            document.getElementById('modal-task-date').value = dateKey || getTodayKey();
+            document.getElementById('modal-task-time').value = '';
+            populateTaskProjectSelect(selectedProjectId !== 'all' ? selectedProjectId : (state.projects[0]?.id || ''));
+            const modal = document.getElementById('task-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            setTimeout(() => document.getElementById('modal-task-title').focus(), 50);
+        }
+        function openEditTaskModal(taskId) {
+            const task = state.calendarTasks.find(t => t.id === taskId);
+            if (!task) return;
+            document.getElementById('modal-task-id').value = task.id;
+            document.getElementById('task-modal-heading').textContent = 'Редактировать задачу';
+            document.getElementById('task-modal-submit-btn').textContent = 'Сохранить';
+            document.getElementById('modal-task-title').value = task.title;
+            document.getElementById('modal-task-description').value = task.description || '';
+            document.getElementById('modal-task-date').value = task.date;
+            document.getElementById('modal-task-time').value = task.remindTime || '';
+            populateTaskProjectSelect(task.projectId || '');
+            const modal = document.getElementById('task-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeTaskModal() {
+            const modal = document.getElementById('task-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function submitTaskModal(e) {
+            e.preventDefault();
+            const taskId = document.getElementById('modal-task-id').value;
+            const title = document.getElementById('modal-task-title').value.trim();
+            const description = document.getElementById('modal-task-description').value.trim();
+            const date = document.getElementById('modal-task-date').value;
+            const remindTime = document.getElementById('modal-task-time').value || '';
+            const projectId = document.getElementById('modal-task-project').value || '';
+            if (!title || !date) return;
+
+            if (taskId) {
+                const task = state.calendarTasks.find(t => t.id === taskId);
+                if (task) {
+                    task.title = title;
+                    task.description = description;
+                    task.date = date;
+                    task.remindTime = remindTime;
+                    task.projectId = projectId;
+                    task.notified = false;
+                }
+            } else {
+                state.calendarTasks.push({ id: 'ct_' + Date.now(), date, title, description, projectId, done: false, remindTime, notified: false });
+            }
+            saveState(); closeTaskModal(); renderCalendarProjects(); renderCalendar(); renderTodayDashboard();
         }
 
         // ===================== ЕЖЕДНЕВНЫЕ ОПРОСЫ =====================
@@ -1442,13 +1749,14 @@
             draggedTaskId = null;
         }
         function renderCalendar() {
+            renderCalendarProjects();
             const grid = document.getElementById('calendar-grid');
             const titleEl = document.getElementById('calendar-range-title');
             const todayKey = getTodayKey();
             document.querySelectorAll('.cal-view-btn').forEach(btn => {
                 btn.className = btn.getAttribute('data-cal-view') === calendarView
-                    ? 'cal-view-btn px-3 py-1.5 rounded-md text-xs font-semibold transition theme-accent-soft'
-                    : 'cal-view-btn px-3 py-1.5 rounded-md text-xs font-medium transition theme-text-muted hover:text-[var(--text-main)]';
+                    ? 'cal-view-btn px-2.5 py-1 rounded-md text-xs font-semibold transition theme-accent-soft'
+                    : 'cal-view-btn px-2.5 py-1 rounded-md text-xs font-medium transition theme-text-muted hover:text-[var(--text-main)]';
             });
             let daysToRender = [];
             let currentMonthIndex = calendarAnchorDate.getMonth();
@@ -1467,17 +1775,18 @@
                 for (let i = 0; i < 7; i++) { const d = new Date(weekStart); d.setDate(weekStart.getDate() + i); daysToRender.push(d); }
             }
             grid.innerHTML = '';
-            const minHeightClass = calendarView === 'week' ? 'min-h-[440px]' : 'min-h-[135px]';
+            const minHeightClass = calendarView === 'week' ? 'min-h-[380px]' : 'min-h-[120px]';
             daysToRender.forEach((d, index) => {
                 const dateKey = formatDateKey(d);
                 const isToday = dateKey === todayKey;
                 const isOtherMonth = calendarView === 'month' && d.getMonth() !== currentMonthIndex;
-                const tasks = state.calendarTasks.filter(t => t.date === dateKey);
+                const tasks = state.calendarTasks.filter(t => t.date === dateKey && (selectedProjectId === 'all' || t.projectId === selectedProjectId));
                 const total = tasks.length;
                 const doneCount = tasks.filter(t => t.done).length;
                 const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
                 const isLastCol = (index + 1) % 7 === 0;
                 const cell = document.createElement('div');
+                if (isToday) cell.id = 'calendar-today-cell';
                 cell.className = `cal-cell group relative p-2 border-b theme-border ${isLastCol ? '' : 'border-r'} ${minHeightClass} flex flex-col gap-1.5 transition-colors cursor-pointer ${isOtherMonth ? 'opacity-45 bg-black/20' : 'hover:bg-white/[0.02]'}`;
                 cell.setAttribute('ondragover', 'handleCellDragOver(event)');
                 cell.setAttribute('ondragleave', 'handleCellDragLeave(event)');
@@ -1490,24 +1799,48 @@
                     </div>
                     ${total > 0 ? `<div class="flex items-center gap-1.5"><div class="flex-1 h-1 rounded-full theme-subtle overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${percent}%;background-color:${percent===100?'#10b981':'var(--accent)'};"></div></div><span class="text-[10px] font-medium tabular-nums ${percent===100?'text-emerald-400':'theme-text-muted'}">${percent}%</span></div>` : ''}
                     <div class="flex-1 flex flex-col gap-1 mt-0.5">
-                        ${tasks.map(t => `
-                            <div draggable="true" ondragstart="handleTaskDragStart(event, '${t.id}')" ondragend="handleTaskDragEnd(event)" onclick="event.stopPropagation()" class="asana-task-pill group/task flex items-start gap-1.5 px-2 py-1.5 rounded-md theme-subtle border theme-border hover:border-[var(--accent)]/60 transition">
+                        ${tasks.map(t => {
+                            const proj = state.projects.find(p => p.id === t.projectId);
+                            return `
+                            <div draggable="true" ondragstart="handleTaskDragStart(event, '${t.id}')" ondragend="handleTaskDragEnd(event)" onclick="event.stopPropagation(); openEditTaskModal('${t.id}')" class="asana-task-pill group/task flex items-start gap-1.5 px-2 py-1.5 rounded-md theme-subtle border theme-border hover:border-[var(--accent)]/60 transition">
                                 <button onclick="toggleCalendarTask(event, '${t.id}')" class="asana-check mt-0.5 ${t.done ? 'checked' : ''}"><i data-lucide="check" class="w-2.5 h-2.5"></i></button>
                                 <div class="flex-1 min-w-0">
-                                    <div class="text-[11px] leading-snug break-words ${t.done ? 'line-through theme-text-muted' : ''}">${escapeHtml(t.title)}</div>
-                                    ${t.remindTime ? `<div class="inline-flex items-center gap-0.5 text-[9px] theme-accent-text mt-0.5"><i data-lucide="clock" class="w-2.5 h-2.5"></i>${t.remindTime}</div>` : ''}
+                                    <div class="flex items-center gap-1">
+                                        ${proj ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:${proj.color};" title="${escapeHtml(proj.name)}"></span>` : ''}
+                                        <div class="text-[11px] leading-snug break-words truncate ${t.done ? 'line-through theme-text-muted' : ''}">${escapeHtml(t.title)}</div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 mt-0.5">
+                                        ${t.remindTime ? `<div class="inline-flex items-center gap-0.5 text-[9px] theme-accent-text"><i data-lucide="clock" class="w-2.5 h-2.5"></i>${t.remindTime}</div>` : ''}
+                                        ${t.description ? `<div class="inline-flex items-center text-[9px] theme-text-muted" title="Есть описание"><i data-lucide="align-left" class="w-2.5 h-2.5"></i></div>` : ''}
+                                    </div>
                                 </div>
                                 <button onclick="deleteCalendarTask(event, '${t.id}')" class="opacity-0 group-hover/task:opacity-100 theme-text-muted hover:text-red-400 shrink-0"><i data-lucide="x" class="w-3 h-3"></i></button>
                             </div>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
                 `;
                 grid.appendChild(cell);
             });
             lucide.createIcons();
+            setTimeout(() => {
+                const todayCell = document.getElementById('calendar-today-cell');
+                if (todayCell) {
+                    todayCell.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                }
+            }, 50);
         }
 
         // ===================== ПРИВЫЧКИ (КАЛЕНДАРЬ + ЛИНЕЙНЫЙ ГРАФИК) =====================
+        function setHabitView(view) {
+            habitView = view;
+            document.querySelectorAll('.habit-view-btn').forEach(btn => {
+                btn.className = btn.getAttribute('data-habit-view') === view
+                    ? 'habit-view-btn px-3 py-1 rounded-md text-xs font-semibold theme-accent-soft'
+                    : 'habit-view-btn px-3 py-1 rounded-md text-xs font-medium theme-text-muted';
+            });
+            renderHabits();
+        }
         function changeHabitMonth(delta) { habitAnchorDate = new Date(habitAnchorDate.getFullYear(), habitAnchorDate.getMonth() + delta, 1); renderHabits(); }
         function resetHabitMonthToCurrent() { habitAnchorDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); renderHabits(); }
         function addHabit(e) {
@@ -1520,6 +1853,10 @@
         }
         function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id); saveState(); renderHabits(); renderTodayDashboard(); }
         function toggleHabitDate(habitId, dateKey) {
+            if (dateKey > getTodayKey()) {
+                showToast('Недоступно', 'Нельзя отметить привычку за будущий день.');
+                return;
+            }
             const habit = state.habits.find(h => h.id === habitId);
             if (!habit) return;
             const idx = habit.completedDates.indexOf(dateKey);
@@ -1579,29 +1916,72 @@
             document.getElementById('habit-month-title').textContent = habitAnchorDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
             renderHabitLineChart(year, month, daysInMonth);
             if (state.habits.length === 0) { container.innerHTML = `<div class="text-center py-10 theme-text-muted text-sm">Добавьте первую привычку выше.</div>`; return; }
-            const days = [];
-            for (let d = 1; d <= daysInMonth; d++) { const k = formatDateKey(new Date(year, month, d)); days.push({ num: d, key: k, isToday: k === todayKey }); }
-            container.innerHTML = `
-                <table class="w-full border-collapse min-w-[900px]">
-                    <thead><tr class="text-[11px] theme-text-muted border-b theme-border">
-                        <th class="text-left py-2.5 pr-3 font-semibold habit-sticky-head min-w-[190px]">Привычка</th>
-                        ${days.map(d => `<th class="pb-2.5 px-0.5 text-center font-medium"><span class="inline-flex w-6 h-6 items-center justify-center rounded-md ${d.isToday ? 'theme-btn-primary font-bold' : ''}">${d.num}</span></th>`).join('')}
-                        <th class="text-center pb-2.5 px-2 font-semibold">Серия</th><th class="text-center pb-2.5 px-2 font-semibold">%</th><th class="pb-2.5 w-8"></th>
-                    </tr></thead>
-                    <tbody class="divide-y theme-border">
-                        ${state.habits.map(h => {
-                            const doneCount = days.filter(d => h.completedDates.includes(d.key)).length;
-                            return `<tr class="group">
-                                <td class="py-3 pr-3 font-medium text-sm habit-sticky-col truncate max-w-[200px]">${escapeHtml(h.name)}</td>
-                                ${days.map(d => { const done = h.completedDates.includes(d.key); return `<td class="py-3 px-0.5 text-center"><button onclick="toggleHabitDate('${h.id}', '${d.key}')" class="w-6 h-6 rounded-md transition-all inline-flex items-center justify-center border ${done ? 'theme-btn-primary border-transparent' : 'theme-subtle theme-border hover:border-[var(--accent)]'}">${done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</button></td>`; }).join('')}
-                                <td class="py-3 px-2 text-center"><span class="inline-flex items-center gap-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full theme-accent-soft"><i data-lucide="flame" class="w-3 h-3"></i>${getStreak(h.completedDates)}</span></td>
-                                <td class="py-3 px-2 text-center text-xs font-semibold theme-text-muted">${Math.round((doneCount / daysInMonth) * 100)}%</td>
-                                <td class="py-3 text-right"><button onclick="deleteHabit('${h.id}')" class="theme-text-muted hover:text-red-400 p-1 opacity-60 group-hover:opacity-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
-                            </tr>`;
-                        }).join('')}
-                    </tbody>
-                </table>
-            `;
+
+            if (habitView === 'week') {
+                const weekStart = getStartOfWeek(new Date());
+                const weekDays = [];
+                const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(weekStart);
+                    d.setDate(weekStart.getDate() + i);
+                    const k = formatDateKey(d);
+                    weekDays.push({ name: dayNames[i], num: d.getDate(), key: k, isToday: k === todayKey, isFuture: k > todayKey });
+                }
+
+                container.innerHTML = `
+                    <table class="w-full border-collapse min-w-[520px]">
+                        <thead><tr class="text-[11px] theme-text-muted border-b theme-border">
+                            <th class="text-left py-2.5 pr-3 font-semibold habit-sticky-head min-w-[160px]">Привычка</th>
+                            ${weekDays.map(d => `<th class="pb-2.5 px-1 text-center font-medium"><div class="inline-flex flex-col items-center px-2 py-1 rounded-lg ${d.isToday ? 'theme-btn-primary font-bold' : ''}"><span>${d.name}</span><span class="text-[10px]">${d.num}</span></div></th>`).join('')}
+                            <th class="text-center pb-2.5 px-2 font-semibold">Серия</th>
+                            <th class="pb-2.5 w-8"></th>
+                        </tr></thead>
+                        <tbody class="divide-y theme-border">
+                            ${state.habits.map(h => `
+                                <tr class="group">
+                                    <td class="py-3 pr-3 font-medium text-sm habit-sticky-col truncate max-w-[180px]">${escapeHtml(h.name)}</td>
+                                    ${weekDays.map(d => {
+                                        const done = h.completedDates.includes(d.key);
+                                        return `<td class="py-3 px-1 text-center">
+                                            <button onclick="toggleHabitDate('${h.id}', '${d.key}')" ${d.isFuture ? 'disabled' : ''}
+                                                class="w-7 h-7 rounded-lg transition-all inline-flex items-center justify-center border ${done ? 'theme-btn-primary border-transparent' : 'theme-subtle theme-border'} ${d.isFuture ? 'opacity-30 cursor-not-allowed' : 'hover:border-[var(--accent)]'}">
+                                                ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                                            </button>
+                                        </td>`;
+                                    }).join('')}
+                                    <td class="py-3 px-2 text-center"><span class="inline-flex items-center gap-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full theme-accent-soft"><i data-lucide="flame" class="w-3 h-3"></i>${getStreak(h.completedDates)}</span></td>
+                                    <td class="py-3 text-right"><button onclick="deleteHabit('${h.id}')" class="theme-text-muted hover:text-red-400 p-1 opacity-60 group-hover:opacity-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                const firstOffset = (new Date(year, month, 1).getDay() + 6) % 7;
+                let cells = '';
+                for (let i = 0; i < firstOffset; i++) cells += `<div class="h-9 rounded-lg opacity-20 theme-subtle"></div>`;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const k = formatDateKey(new Date(year, month, d));
+                    const doneCount = state.habits.filter(h => h.completedDates.includes(k)).length;
+                    const pct = Math.round((doneCount / state.habits.length) * 100);
+                    const isToday = k === todayKey;
+                    cells += `
+                        <div class="h-9 px-1.5 rounded-lg border ${isToday ? 'border-[var(--accent)]' : 'theme-border'} theme-subtle flex items-center justify-between text-[11px]">
+                            <span class="${isToday ? 'font-bold theme-accent-text' : 'theme-text-muted'}">${d}</span>
+                            ${doneCount > 0 ? `<span class="text-[10px] font-semibold text-emerald-400">${pct}%</span>` : ''}
+                        </div>
+                    `;
+                }
+                container.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="text-[11px] theme-text-muted">Режим просмотра за месяц (отмечать привычки можно во вкладке «Неделя»)</div>
+                        <div class="grid grid-cols-7 gap-1.5 text-[10px] font-semibold uppercase theme-text-muted text-center">
+                            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+                    </div>
+                `;
+            }
             lucide.createIcons();
         }
 
@@ -2014,22 +2394,97 @@
             lucide.createIcons();
         }
 
-        // ===================== ЗАМЕТКИ =====================
+        // ===================== ЗАМЕТКИ + ПАПКИ (СТИЛЬ APPLE NOTES) =====================
+        function addNoteFolder(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-note-folder-input');
+            const name = input.value.trim();
+            if (!name) return;
+            state.noteFolders.push({ id: 'nf_' + Date.now(), name });
+            input.value = '';
+            saveState();
+            renderNotes();
+        }
+        function openNoteFolder(folderId) {
+            activeNoteFolderId = folderId;
+            renderNotes();
+        }
+        function closeNoteFolderView() {
+            activeNoteFolderId = null;
+            renderNotes();
+        }
+        function deleteNoteFolder(e, folderId) {
+            e.stopPropagation();
+            if (folderId === 'nf_default') return;
+            state.noteFolders = state.noteFolders.filter(f => f.id !== folderId);
+            state.notes.forEach(n => { if (n.folderId === folderId) n.folderId = 'nf_default'; });
+            if (activeNoteFolderId === folderId) activeNoteFolderId = null;
+            saveState();
+            renderNotes();
+        }
+        function moveActiveNoteToFolder(folderId) {
+            const n = state.notes.find(x => x.id === activeNoteId);
+            if (!n) return;
+            n.folderId = folderId || 'nf_default';
+            n.updatedAt = new Date().toISOString();
+            saveState();
+            renderNotes();
+        }
         function renderNotes() {
+            const foldersView = document.getElementById('notes-folders-view');
+            const detailView = document.getElementById('notes-folder-detail-view');
+            if (!foldersView || !detailView) return;
+
+            if (!activeNoteFolderId) {
+                foldersView.classList.remove('hidden');
+                detailView.classList.add('hidden');
+                const foldersEl = document.getElementById('note-folders-list');
+                foldersEl.innerHTML = state.noteFolders.map(f => {
+                    const count = state.notes.filter(n => (n.folderId || 'nf_default') === f.id).length;
+                    const isDefault = f.id === 'nf_default';
+                    return `
+                        <div onclick="openNoteFolder('${f.id}')" class="group cursor-pointer flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.04] transition">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <i data-lucide="folder" class="w-5 h-5 theme-accent-text shrink-0"></i>
+                                <span class="text-sm font-medium truncate">${escapeHtml(f.name)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs theme-text-muted tabular-nums">${count}</span>
+                                ${!isDefault ? `<button onclick="deleteNoteFolder(event, '${f.id}')" class="p-1 theme-text-muted hover:text-red-400 opacity-60 group-hover:opacity-100" title="Удалить папку"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                                <i data-lucide="chevron-right" class="w-4 h-4 theme-text-muted opacity-60"></i>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+                return;
+            }
+
+            foldersView.classList.add('hidden');
+            detailView.classList.remove('hidden');
+
+            const currentFolder = state.noteFolders.find(f => f.id === activeNoteFolderId) || state.noteFolders[0];
+            document.getElementById('active-folder-title').textContent = currentFolder ? currentFolder.name : 'Заметки';
+
+            const folderSelect = document.getElementById('note-folder-select');
+            const filteredNotes = state.notes.filter(n => (n.folderId || 'nf_default') === activeNoteFolderId);
+
             const listEl = document.getElementById('notes-list'), emptyEl = document.getElementById('note-editor-empty'), contentEl = document.getElementById('note-editor-content');
-            if (state.notes.length === 0) {
-                listEl.innerHTML = `<div class="text-xs theme-text-muted text-center py-8">Заметок пока нет</div>`;
-                emptyEl.classList.remove('hidden'); contentEl.classList.add('hidden'); return;
+            if (filteredNotes.length === 0) {
+                listEl.innerHTML = `<div class="text-xs theme-text-muted text-center py-6">В этой папке заметок нет</div>`;
+                emptyEl.classList.remove('hidden'); contentEl.classList.add('hidden');
+                lucide.createIcons();
+                return;
             }
             emptyEl.classList.add('hidden'); contentEl.classList.remove('hidden');
-            if (!state.notes.some(n => n.id === activeNoteId)) activeNoteId = state.notes[0].id;
-            listEl.innerHTML = state.notes.map(n => {
+            if (!filteredNotes.some(n => n.id === activeNoteId)) activeNoteId = filteredNotes[0].id;
+            listEl.innerHTML = filteredNotes.map(n => {
                 const isSelected = n.id === activeNoteId, dateStr = new Date(n.updatedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
                 return `
-                    <button onclick="selectNote('${n.id}')" class="w-full text-left p-3 rounded-2xl border transition ${isSelected ? 'theme-accent-soft border-[var(--accent)]' : 'theme-subtle theme-border hover:border-[var(--accent)]/50'}">
-                        <div class="font-semibold text-sm truncate">${escapeHtml(n.title || 'Без названия')}</div>
-                        <div class="text-xs theme-text-muted truncate mt-0.5">${escapeHtml(n.body || 'Пустая заметка')}</div>
-                        <div class="text-[10px] theme-text-muted mt-1.5">${dateStr}</div>
+                    <button onclick="selectNote('${n.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${isSelected ? 'theme-accent-soft border-[var(--accent)]' : 'theme-subtle theme-border hover:border-[var(--accent)]/50'}">
+                        <div class="font-semibold text-xs sm:text-sm truncate">${escapeHtml(n.title || 'Без названия')}</div>
+                        <div class="text-[11px] theme-text-muted truncate mt-0.5">${escapeHtml(n.body || 'Пустая заметка')}</div>
+                        <div class="text-[10px] theme-text-muted mt-1">${dateStr}</div>
                     </button>
                 `;
             }).join('');
@@ -2038,10 +2493,23 @@
                 document.getElementById('note-title-input').value = activeNote.title;
                 document.getElementById('note-body-input').value = activeNote.body;
                 document.getElementById('note-updated-label').textContent = `Обновлено: ${new Date(activeNote.updatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+                if (folderSelect) {
+                    folderSelect.innerHTML = state.noteFolders.map(f => `<option value="${f.id}" ${f.id === (activeNote.folderId || 'nf_default') ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('');
+                }
             }
+            lucide.createIcons();
         }
         function selectNote(id) { activeNoteId = id; renderNotes(); }
-        function createNewNote() { const n = { id: 'n_' + Date.now(), title: 'Новая заметка', body: '', updatedAt: new Date().toISOString() }; state.notes.unshift(n); activeNoteId = n.id; saveState(); renderNotes(); document.getElementById('note-title-input').focus(); }
+        function createNewNote(targetFolderId = null) {
+            const folderId = targetFolderId || activeNoteFolderId || 'nf_default';
+            const n = { id: 'n_' + Date.now(), title: 'Новая заметка', body: '', folderId, updatedAt: new Date().toISOString() };
+            state.notes.unshift(n);
+            activeNoteFolderId = folderId;
+            activeNoteId = n.id;
+            saveState();
+            renderNotes();
+            setTimeout(() => document.getElementById('note-title-input')?.focus(), 50);
+        }
         function saveActiveNote() { const n = state.notes.find(x => x.id === activeNoteId); if (!n) return; n.title = document.getElementById('note-title-input').value; n.body = document.getElementById('note-body-input').value; n.updatedAt = new Date().toISOString(); saveState(); renderNotes(); }
         function deleteActiveNote() { state.notes = state.notes.filter(n => n.id !== activeNoteId); activeNoteId = state.notes[0]?.id || null; saveState(); renderNotes(); }
 
@@ -2330,6 +2798,29 @@
             setInterval(checkReminders, 15000);
             checkReminders();
             lucide.createIcons();
+
+            // Сброс масштаба экрана на мобильных после ввода в поля (заметки, задачи и т.д.)
+            document.addEventListener('focusout', (e) => {
+                if (e.target.matches('input, textarea, select')) {
+                    const vp = document.querySelector('meta[name="viewport"]');
+                    if (vp) {
+                        vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                        setTimeout(() => {
+                            vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                        }, 100);
+                    }
+                    window.scrollTo({ top: window.scrollY, left: 0, behavior: 'smooth' });
+                }
+            });
+
+            // Закрытие мини-меню выбора темы при клике вне его
+            document.addEventListener('click', (e) => {
+                const popover = document.getElementById('theme-popover');
+                const btn = document.getElementById('theme-menu-btn');
+                if (popover && !popover.classList.contains('hidden') && !popover.contains(e.target) && btn && !btn.contains(e.target)) {
+                    popover.classList.add('hidden');
+                }
+            });
         };
     </script>
 </body>
